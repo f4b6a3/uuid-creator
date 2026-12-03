@@ -201,4 +201,18 @@ public class UuidValidatorTest {
 			assertTrue(UuidValidator.isParseable(string.toUpperCase().replace("-", "").toCharArray()));
 		}
 	}
+
+	@Test
+	public void testCharacterJustAboveLatin1ShouldBeInvalid() {
+		// U+0100 is the first char outside the 256-entry lookup table
+		String uuid = "\u0100123456-89ab-4def-8123-ef0123456789";
+		assertFalse(UuidValidator.isValid(uuid));
+		assertFalse(UuidValidator.isValid(uuid.replace("-", "")));
+		try {
+			UuidValidator.validate(uuid);
+			org.junit.Assert.fail("Should throw InvalidUuidException");
+		} catch (com.github.f4b6a3.uuid.exception.InvalidUuidException e) {
+			// expected
+		}
+	}
 }
