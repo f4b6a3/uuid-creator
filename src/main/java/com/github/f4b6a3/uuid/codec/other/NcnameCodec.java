@@ -211,8 +211,13 @@ public final class NcnameCodec implements UuidCodec<String> {
 		}
 
 		// check if the bookends are valid chars: [A-Pa-p]
-		int bookend1 = (int) VERSION_MAP.get(ncname.charAt(0));
-		int bookend2 = (int) VERSION_MAP.get(ncname.charAt(ncname.length() - 1));
+		char first = ncname.charAt(0);
+		char last = ncname.charAt(ncname.length() - 1);
+		if (first >= VERSION_MAP.length() || last >= VERSION_MAP.length()) {
+			throw new InvalidUuidException("Invalid UUID NCName: \"" + ncname + "\"");
+		}
+		int bookend1 = (int) VERSION_MAP.get(first);
+		int bookend2 = (int) VERSION_MAP.get(last);
 		if (bookend1 == -1 || bookend2 == -1) {
 			throw new InvalidUuidException("Invalid UUID NCName: \"" + ncname + "\"");
 		}

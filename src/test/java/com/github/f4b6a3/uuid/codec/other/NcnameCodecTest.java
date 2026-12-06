@@ -372,4 +372,17 @@ public class NcnameCodecTest {
 			// success
 		}
 	}
+
+	@Test
+	public void testDecodeCharacterOutsideLookupTableThrowsInvalidUuid() {
+		String valid = NcnameCodec.INSTANCE.encode(UUID.randomUUID());
+		for (String s : new String[] { "\u0100" + valid.substring(1), valid.substring(0, valid.length() - 1) + "\u0100" }) {
+			try {
+				NcnameCodec.INSTANCE.decode(s);
+				fail("Should throw InvalidUuidException");
+			} catch (InvalidUuidException e) {
+				// expected
+			}
+		}
+	}
 }
