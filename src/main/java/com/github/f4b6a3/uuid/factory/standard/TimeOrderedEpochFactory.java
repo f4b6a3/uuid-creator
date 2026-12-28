@@ -503,7 +503,9 @@ public final class TimeOrderedEpochFactory extends AbstCombFactory {
 			// add a random n to `rand_b`, where 1 <= n <= incrementMax
 			this.lsb = (this.lsb | variantBits) + plusNFunction.getAsLong();
 
-			if (this.lsb == overflow) {
+			// unlike adding 1 or 2^48, adding n can wrap past zero, clearing the
+			// variant bits, so check those bits instead of comparing with zero
+			if ((this.lsb & variantBits) != variantBits) {
 				// add 1 to `rand_a` if overflow occurs
 				this.msb = (this.msb | versionBits) + 1L;
 			}
