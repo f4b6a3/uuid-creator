@@ -487,7 +487,7 @@ public final class GUID implements Serializable, Comparable<GUID> {
 
 	private static GUID v7(LongSupplier msec, LongSupplier random) {
 		final long time = msec.getAsLong();
-		final long msb = (time << 16) | (TLRandom.nextLong() & MASK_12);
+		final long msb = (time << 16) | (random.getAsLong() & MASK_12);
 		final long lsb = random.getAsLong();
 		return version(msb, lsb, 7);
 	}
