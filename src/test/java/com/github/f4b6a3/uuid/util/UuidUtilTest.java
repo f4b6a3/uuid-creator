@@ -139,6 +139,12 @@ public class UuidUtilTest {
 	}
 
 	@Test
+	public void testGetDceSecurityClockSequence() {
+		assertEquals(0, getClockSequence(UUID.fromString("01234567-89ab-2def-8001-23456789abcd")));
+		assertEquals(63, getClockSequence(UUID.fromString("01234567-89ab-2def-bf02-23456789abcd")));
+	}
+
+	@Test
 	public void testGetNodeIdentifier() {
 		SplittableRandom random = new SplittableRandom(1);
 		for (int i = 0; i < DEFAULT_LOOP_MAX; i++) {
