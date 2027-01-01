@@ -5,6 +5,7 @@ import org.junit.Test;
 
 import com.github.f4b6a3.uuid.UuidCreator;
 import com.github.f4b6a3.uuid.factory.UuidFactoryTest;
+import com.github.f4b6a3.uuid.util.UuidComparator;
 import com.github.f4b6a3.uuid.util.UuidTime;
 import com.github.f4b6a3.uuid.util.UuidUtil;
 
@@ -473,6 +474,32 @@ public class TimeOrderedEpochFactoryTest extends UuidFactoryTest {
 			assertEquals(time, uuid.getMostSignificantBits() >>> 16);
 			assertEquals(0x0000000000007000L, uuid.getMostSignificantBits() & 0x7000L);
 			assertEquals(0x8000000000000000L, uuid.getLeastSignificantBits() & 0x8000000000000000L);
+		}
+	}
+
+	@Test
+	public void testIncrementPlusNOverflowKeepsMonotonicity() {
+
+		// A fixed clock keeps every UUID in the same millisecond, and a constant random
+		// function puts `rand_b` close to its maximum. Adding n to it eventually overflows
+		// `rand_b` past 2^64 to a small non-zero value, which must carry into `rand_a`.
+		Clock clock = clock(Instant.parse("2025-01-01T00:00:00.000Z"));
+		LongSupplier randomFunction = () -> 0xfffffffe80000000L;
+
+		TimeOrderedEpochFactory[] factories = {
+				TimeOrderedEpochFactory.builder().withClock(clock).withRandomFunction(randomFunction)
+						.withIncrementPlusN().build(),
+				TimeOrderedEpochFactory.builder().withClock(clock).withRandomFunction(randomFunction)
+						.withIncrementPlusN(1_000_000).build() };
+
+		for (TimeOrderedEpochFactory factory : factories) {
+			UUID previous = factory.create();
+			for (int i = 0; i < 10_000; i++) {
+				UUID current = factory.create();
+				assertTrue(String.format("Monotonicity is broken: previous='%s', current='%s'", previous, current),
+						UuidComparator.defaultCompare(previous, current) < 0);
+				previous = current;
+			}
 		}
 	}
 
